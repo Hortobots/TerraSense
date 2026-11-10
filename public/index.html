@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TerraSense - Monitoramento e Diagnóstico de Solo</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS v3.4 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            teal: {
+              50: '#F0F9F9',
+              100: '#D9F0F0',
+              600: '#158084',
+              700: '#11676A',
+              800: '#0E5558',
+              900: '#0B4244'
+            },
+            tsgreen: {
+              DEFAULT: '#1E8B37',
+              dark: '#166E2B',
+              light: '#EAF7EC'
+            },
+            cream: {
+              50: '#FAF8F2',
+              100: '#F7F5EC',
+              200: '#F3EFE0',
+              300: '#E6E0CE'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js para gráficos em tempo real -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <!-- Canvas Confetti para celebrações de boas práticas -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- Estilos Customizados TerraSense -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-[#F7F5EC] text-gray-800 antialiased pb-24 md:pb-12 min-h-screen flex flex-col justify-between">
+
+  <!-- =========================================================================
+       TOPO / CABEÇALHO PRINCIPAL (Responsivo Desktop & Mobile)
+       ========================================================================= -->
+  <header class="bg-white border-b border-cream-300 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        
+        <!-- Logo e Identidade do Projeto -->
+        <div class="flex items-center gap-3">
+          <a href="#" class="flex items-center gap-2.5 focus:outline-none">
+            <img src="assets/logo.svg" alt="TerraSense Solo" class="h-10 sm:h-12 w-auto">
+          </a>
+          <div class="hidden sm:block border-l border-gray-200 pl-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+              FLL • SESI Under Construction
+            </span>
+            <p class="text-[11px] text-gray-500 font-medium">Hortolândia - SP</p>
+          </div>
+        </div>
+
+        <!-- Navegação Desktop (Abas) -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-3">
+          <button data-tab-target="tab-dashboard" class="px-3.5 py-2 text-sm font-bold border-b-2 border-teal-700 text-teal-900 transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            <span>Dashboard</span>
+          </button>
+          <button data-tab-target="tab-bioguia" class="px-3.5 py-2 text-sm font-semibold border-b-2 border-transparent text-gray-600 hover:text-teal-800 transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+            <span>BioGuia</span>
+          </button>
+          <button data-tab-target="tab-about" class="px-3.5 py-2 text-sm font-semibold border-b-2 border-transparent text-gray-600 hover:text-teal-800 transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+            <span>Sobre &amp; Equipe</span>
+          </button>
+          <button data-tab-target="tab-history" class="px-3.5 py-2 text-sm font-semibold border-b-2 border-transparent text-gray-600 hover:text-teal-800 transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            <span>Histórico</span>
+          </button>
+        </nav>
+
+        <!-- Status de Conexão Rápido -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-[#F7F5EC] px-3 py-1.5 rounded-full border border-cream-300 text-xs">
+            <span id="bt-status-dot" class="w-2.5 h-2.5 rounded-full bg-blue-500 mr-2 live-pulse"></span>
+            <span id="bt-status-text" class="text-gray-700 font-semibold max-w-[130px] sm:max-w-none truncate">
+              Modo Simulação Ativo
+            </span>
+          </div>
+
+          <button id="btn-save-reading" class="btn-primary text-xs sm:text-sm px-3 sm:px-4 py-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+            <span class="hidden sm:inline">Salvar Leitura</span>
+            <span class="sm:hidden">Salvar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       CONTEÚDO PRINCIPAL (ABAS)
+       ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+
+    <!-- =======================================================================
+         ABA 1: DASHBOARD DE MONITORAMENTO
+         ======================================================================= -->
+    <section id="tab-dashboard" class="tab-content active space-y-6">
+
+      <!-- Barra de Controle do Dispositivo & Seletor de Cultura -->
+      <div class="ts-card p-4 sm:p-5 bg-white">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          
+          <!-- Botões Bluetooth & Simulação -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-connect-ble" class="btn-primary text-xs sm:text-sm px-4 py-2.5 flex items-center gap-2">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>Conectar Kit TerraSense (BLE)</span>
+            </button>
+
+            <button id="btn-disconnect-ble" class="hidden bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 border border-gray-300">
+              <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>Desconectar Bluetooth</span>
+            </button>
+
+            <button id="btn-toggle-sim" class="btn-secondary text-xs sm:text-sm px-3.5 py-2.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Alternar Simulação</span>
+            </button>
+          </div>
+
+          <!-- Seletor de Cultura Agrícola -->
+          <div class="flex items-center gap-2.5">
+            <label for="crop-selector" class="text-xs font-bold text-gray-600 uppercase tracking-wide whitespace-nowrap">
+              Cultura em Campo:
+            </label>
+            <div class="relative w-full sm:w-auto">
+              <select id="crop-selector" class="w-full sm:w-72 bg-cream-50 border border-cream-300 text-gray-900 text-xs sm:text-sm rounded-xl focus:ring-teal-600 focus:border-teal-600 block p-2.5 font-semibold pr-8 cursor-pointer">
+                <!-- Populado via data.js -->
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Cenários Rápidos para Demonstração em Feira / Banca -->
+        <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-gray-500 font-semibold flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            Simular Cenários de Campo:
+          </span>
+          <button data-scenario="ideal" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 transition">
+            🌱 Solo Ideal (Equilibrado)
+          </button>
+          <button data-scenario="acido" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 transition">
+            🍋 Solo Ácido (pH 5.1)
+          </button>
+          <button data-scenario="seco" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 font-semibold border border-orange-200 transition">
+            ☀️ Solo Seco (24%)
+          </button>
+          <button data-scenario="encharcado" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold border border-blue-200 transition">
+            🌧️ Encharcado (88%)
+          </button>
+        </div>
+      </div>
+
+      <!-- CARDS DE MEDIÇÃO EM TEMPO REAL (3 MÉTRICAS PRINCIPAIS) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- CARD 1: UMIDADE DO SOLO -->
+        <div class="ts-card p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block">Sensor Capacitivo v1.2</span>
+              <h3 class="text-lg font-bold text-gray-900 mt-0.5">Umidade do Solo</h3>
+            </div>
+            <span id="metric-humidity-badge" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold badge-ideal">
+              Ideal
+            </span>
+          </div>
+
+          <!-- Gauge Circular SVG -->
+          <div class="my-3 py-1 flex items-center justify-center relative">
+            <svg viewBox="0 0 36 36" class="circular-chart w-28 h-28 sm:w-32 sm:h-32">
+              <path class="circle-bg"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="humidity-circle-progress" class="circle-progress"
+                stroke-dasharray="58, 100"
+                stroke="#16A34A"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="metric-humidity-val" class="text-2xl sm:text-3xl font-extrabold text-gray-900">58.4</span>
+              <span class="text-xs font-bold text-gray-500 -mt-1">% H₂O</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-gray-500 flex items-center justify-between border-t border-gray-100 pt-2.5">
+            <span>Faixa Recomendada:</span>
+            <span class="font-bold text-teal-800">50% a 75%</span>
+          </div>
+        </div>
+
+        <!-- CARD 2: TEMPERATURA DO SOLO -->
+        <div class="ts-card p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block">Sonda Digital DS18B20</span>
+              <h3 class="text-lg font-bold text-gray-900 mt-0.5">Temperatura do Solo</h3>
+            </div>
+            <span id="metric-temp-badge" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold badge-ideal">
+              Adequada
+            </span>
+          </div>
+
+          <!-- Display de Temperatura -->
+          <div class="my-4 py-2 flex flex-col items-center justify-center">
+            <div class="flex items-baseline gap-1">
+              <span id="metric-temp-val" class="text-3xl sm:text-4xl font-extrabold text-gray-900">23.8</span>
+              <span class="text-lg font-bold text-gray-600">°C</span>
+            </div>
+            <span class="text-xs text-gray-500 mt-1">Atividade microbiológica ótima</span>
+
+            <!-- Barra Térmica Minimalista -->
+            <div class="w-full bg-gray-200 h-2.5 rounded-full mt-4 overflow-hidden">
+              <div id="temp-bar-level" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 48%;"></div>
+            </div>
+            <div class="w-full flex justify-between text-[10px] text-gray-400 mt-1 font-semibold">
+              <span>10°C (Frio)</span>
+              <span>25°C (Ideal)</span>
+              <span>45°C (Quente)</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-gray-500 flex items-center justify-between border-t border-gray-100 pt-2.5">
+            <span>Faixa Recomendada:</span>
+            <span class="font-bold text-teal-800">18°C a 27°C</span>
+          </div>
+        </div>
+
+        <!-- CARD 3: pH DO SOLO (ESCALA COLORIMÉTRICA) -->
+        <div class="ts-card p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block">Potencial Hidrogeniônico</span>
+              <h3 class="text-lg font-bold text-gray-900 mt-0.5">pH do Solo</h3>
+            </div>
+            <span id="metric-ph-badge" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold badge-ideal">
+              Ideal Agroecológico
+            </span>
+          </div>
+
+          <!-- Valor e Escala Colorimétrica -->
+          <div class="my-2 py-1">
+            <div class="text-center mb-3">
+              <span id="metric-ph-val" class="text-3xl sm:text-4xl font-extrabold text-teal-800">6.45</span>
+              <span class="text-xs block text-gray-500 font-medium">Equilíbrio Neutro / Levemente Ácido</span>
+            </div>
+
+            <!-- Barra Colorimétrica com Marcador Flutuante -->
+            <div class="relative px-1 my-3">
+              <div class="ph-gradient-bar">
+                <div id="ph-scale-pointer" class="ph-pointer" style="left: 46%;"></div>
+              </div>
+            </div>
+
+            <div class="flex justify-between text-[10px] font-bold text-gray-600 px-1 mt-1">
+              <span class="text-red-700">0 (Ácido)</span>
+              <span class="text-amber-700">5.5</span>
+              <span class="text-emerald-700">7.0 (Neutro)</span>
+              <span class="text-blue-700">8.5</span>
+              <span class="text-purple-700">14 (Alcalino)</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-gray-500 flex items-center justify-between border-t border-gray-100 pt-2.5">
+            <span>Faixa Recomendada:</span>
+            <span class="font-bold text-teal-800">6.0 a 6.8</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BANNER DE DIAGNÓSTICO INTELIGENTE & AÇÃO IMEDIATA (BIOINSUMO RECOMENDADO) -->
+      <div class="ts-card p-5 sm:p-6 bg-gradient-to-br from-white via-cream-50 to-emerald-50/40 border border-cream-300">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+          
+          <div class="flex-1 space-y-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-700 text-white font-bold text-xs">
+                TS
+              </span>
+              <span class="text-xs font-bold text-teal-900 uppercase tracking-wider">Diagnóstico Instantâneo do Solo</span>
+              <span id="diag-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold badge-ideal">
+                Solo em Condição Ideal
+              </span>
+            </div>
+
+            <h2 id="diag-title" class="text-lg sm:text-xl font-extrabold text-gray-900 leading-snug">
+              Excelente harmonia biológica e disponibilidade de nutrientes
+            </h2>
+
+            <ul id="diag-issues-list" class="space-y-1.5 pt-1">
+              <li class="flex items-start gap-2 text-xs sm:text-sm text-gray-700">
+                <span class="text-teal-700 font-bold">•</span>
+                <span>Umidade retida adequadamente para a cultura selecionada.</span>
+              </li>
+              <li class="flex items-start gap-2 text-xs sm:text-sm text-gray-700">
+                <span class="text-teal-700 font-bold">•</span>
+                <span>Faixa de pH ótima para absorção natural de Fósforo, Cálcio e Potássio sem fitotoxidade.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Cartão de Ação Recomendada -->
+          <div class="w-full lg:w-96 bg-white p-4 rounded-xl border border-teal-100 shadow-sm flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+              Receita Ideal Indicada:
+            </span>
+            <h4 id="diag-recipe-name" class="text-sm font-bold text-gray-900 mb-2">
+              Biofertilizante Supermagro Enriquecido
+            </h4>
+            <p class="text-xs text-gray-600 mb-3">
+              Mantenha a microbiota nativa ativa com aporte biológico regular a cada 15 dias.
+            </p>
+            <button id="diag-recipe-btn" class="btn-primary w-full text-xs py-2.5 px-3 flex items-center justify-center gap-1.5">
+              <span>Ver Receita Completa no BioGuia</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GRÁFICO DE TENDÊNCIA EM TEMPO REAL -->
+      <div class="ts-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-gray-900">Comportamento Dinâmico em Tempo Real</h3>
+            <p class="text-xs text-gray-500">Últimas 12 leituras recebidas do sensor de campo</p>
+          </div>
+          <span class="text-xs font-semibold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-100">
+            Atualização: 3.5s
+          </span>
+        </div>
+        <div class="h-60 sm:h-72 w-full">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         ABA 2: BIOGUIA (RECOMENDAÇÃO DE BIOINSUMOS & ECONOMIA CIRCULAR)
+         ======================================================================= -->
+    <section id="tab-bioguia" class="tab-content space-y-6">
+
+      <!-- Header da Seção BioGuia -->
+      <div class="ts-card p-5 sm:p-6 bg-gradient-to-r from-teal-900 to-[#11676A] text-white">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
+            Economia Circular &amp; Agroecologia
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold mb-2">BioGuia TerraSense de Bioinsumos Caseiros</h2>
+          <p class="text-xs sm:text-sm text-teal-100 leading-relaxed">
+            Recomendações técnicas baseadas na situação real do seu solo. Transforme resíduos comuns da sua propriedade (esterco, cinza de fogão, palhada de poda, casca de ovo) em adubos vivos e protetores de alta eficácia, economizando até 90% em comparação a insumos químicos comerciais.
+          </p>
+        </div>
+      </div>
+
+      <!-- Receita Inteligente em Destaque (Dinamizada pelo sensor) -->
+      <div id="bioguia-featured">
+        <!-- Renderizado dinamicamente via BioGuiaManager -->
+      </div>
+
+      <!-- Barra de Filtros e Busca -->
+      <div class="ts-card p-4 bg-white space-y-3">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          
+          <!-- Filtros por Categoria -->
+          <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <button data-bio-filter="all" class="bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
+              Todas
+            </button>
+            <button data-bio-filter="ph" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 transition">
+              Correção de pH
+            </button>
+            <button data-bio-filter="microbiota" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 transition">
+              Microbiota &amp; Bokashi
+            </button>
+            <button data-bio-filter="nutrientes" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 transition">
+              Nutrientes &amp; Supermagro
+            </button>
+            <button data-bio-filter="umidade" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 transition">
+              Retenção de Umidade
+            </button>
+            <button data-bio-filter="controle" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 transition">
+              Controle Biológico
+            </button>
+          </div>
+
+          <!-- Caixa de Busca -->
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="bioguia-search" placeholder="Buscar receita ou resíduo..."
+                   class="w-full bg-cream-50 border border-cream-300 text-xs rounded-lg px-3 py-2 pl-8 focus:ring-teal-600 focus:border-teal-600">
+            <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Grade de Cards das Receitas -->
+      <div id="bioguia-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populado dinamicamente via JavaScript -->
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         ABA 3: SOBRE O PROJETO & EQUIPE (FLL SESI UNDER CONSTRUCTION)
+         ======================================================================= -->
+    <section id="tab-about" class="tab-content space-y-6">
+
+      <!-- Apresentação do Projeto -->
+      <div class="ts-card p-6 sm:p-8 bg-white border border-cream-300">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-gray-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 inline-block mb-2">
+              FIRST® LEGO® League (FLL) • Temporada de Inovação
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+              Projeto TerraSense
+            </h1>
+            <p class="text-sm font-semibold text-[#1E8B37] mt-0.5">
+              SESI Under Construction — Hortolândia, São Paulo
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-cream-100 p-3 rounded-xl border border-cream-300 text-center">
+              <span class="text-xs font-bold text-gray-500 uppercase block">Custo do Kit</span>
+              <span class="text-lg font-extrabold text-teal-800">R$ 95 - 140</span>
+            </div>
+            <div class="bg-cream-100 p-3 rounded-xl border border-cream-300 text-center">
+              <span class="text-xs font-bold text-gray-500 uppercase block">Tempo de Análise</span>
+              <span class="text-lg font-extrabold text-[#1E8B37]">&lt; 10 seg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- O Desafio & A Situação-Problema -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+          <div class="bg-red-50/50 p-5 rounded-xl border border-red-100 space-y-2">
+            <div class="flex items-center gap-2 text-red-800 font-bold text-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+              <span>A Situação-Problema no Campo</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+              No Brasil, os pequenos agricultores familiares respondem por mais de 70% dos alimentos frescos consumidos na mesa da população. Contudo, a realização de análises laboratoriais tradicionais de solo custa entre <strong>R$ 150 e R$ 400 por amostra</strong> e exige um tempo de espera de 2 a 4 semanas. Essa barreira financeira obriga a maioria a adubar 'no escuro', provocando perdas severas de produtividade, salinização e degradação microbiológica.
+            </p>
+          </div>
+
+          <div class="bg-emerald-50/50 p-5 rounded-xl border border-emerald-100 space-y-2">
+            <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <span>A Proposta Inovadora TerraSense</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+              O TerraSense democratiza o diagnóstico do solo através de uma sonda multiparâmetro portátil conectada via <strong>Web Bluetooth (BLE)</strong> ao celular do produtor rural, sem necessidade de internet em campo. Os dados de umidade, temperatura e pH são convertidos instantaneamente em <strong>recomendações de bioinsumos caseiros</strong> utilizando resíduos disponíveis na própria propriedade (economia circular).
+            </p>
+          </div>
+        </div>
+
+        <!-- Membros da Equipe & Mentoria -->
+        <div class="mt-8">
+          <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+            <span>Equipe de Pesquisa &amp; Desenvolvimento</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+            
+            <div class="bg-[#F7F5EC] p-3.5 rounded-xl border border-cream-300 text-center">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center text-sm mb-2 shadow-inner">
+                JD
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-gray-900">Júlia Sayumi</h4>
+              <p class="text-[11px] text-gray-500">Doi Oyama</p>
+              <span class="inline-block mt-2 text-[10px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                Pesquisa &amp; Bioinsumos
+              </span>
+            </div>
+
+            <div class="bg-[#F7F5EC] p-3.5 rounded-xl border border-cream-300 text-center">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center text-sm mb-2 shadow-inner">
+                LF
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-gray-900">Laura Camile</h4>
+              <p class="text-[11px] text-gray-500">Lopes Ferreira</p>
+              <span class="inline-block mt-2 text-[10px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                Engenharia de Sensores
+              </span>
+            </div>
+
+            <div class="bg-[#F7F5EC] p-3.5 rounded-xl border border-cream-300 text-center">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center text-sm mb-2 shadow-inner">
+                MM
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-gray-900">Mariana</h4>
+              <p class="text-[11px] text-gray-500">Martins</p>
+              <span class="inline-block mt-2 text-[10px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                Comunicação &amp; Social
+              </span>
+            </div>
+
+            <div class="bg-[#F7F5EC] p-3.5 rounded-xl border border-cream-300 text-center">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center text-sm mb-2 shadow-inner">
+                PT
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-gray-900">Pedro Gabriel</h4>
+              <p class="text-[11px] text-gray-500">Tomazini Trindade</p>
+              <span class="inline-block mt-2 text-[10px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                Software &amp; Bluetooth
+              </span>
+            </div>
+
+            <div class="bg-[#F7F5EC] p-3.5 rounded-xl border border-cream-300 text-center">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center text-sm mb-2 shadow-inner">
+                SI
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-gray-900">Sophia</h4>
+              <p class="text-[11px] text-gray-500">Izzi</p>
+              <span class="inline-block mt-2 text-[10px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                Design &amp; Prototipagem
+              </span>
+            </div>
+
+          </div>
+
+          <!-- Mentores e Técnico -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="bg-white p-3.5 rounded-xl border border-gray-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-teal-800 text-white font-bold flex items-center justify-center text-xs">
+                TG
+              </div>
+              <div>
+                <h5 class="text-xs sm:text-sm font-bold text-gray-900">Tiago Ferreira Gregório</h5>
+                <span class="text-[11px] text-teal-700 font-semibold">Mentor FLL</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border border-gray-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-teal-800 text-white font-bold flex items-center justify-center text-xs">
+                NG
+              </div>
+              <div>
+                <h5 class="text-xs sm:text-sm font-bold text-gray-900">Nycolas Queiroz Gimenez</h5>
+                <span class="text-[11px] text-teal-700 font-semibold">Mentor FLL</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border border-gray-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1E8B37] text-white font-bold flex items-center justify-center text-xs">
+                EL
+              </div>
+              <div>
+                <h5 class="text-xs sm:text-sm font-bold text-gray-900">Everaldo de Jesus Leal Filho</h5>
+                <span class="text-[11px] text-emerald-700 font-semibold">Técnico Responsável</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware & Arquitetura de Baixo Custo -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+          <h3 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>
+            <span>Detalhamento dos Componentes do Kit TerraSense (BOM)</span>
+          </h3>
+
+          <div class="overflow-x-auto rounded-xl border border-gray-200">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-[#F7F5EC] text-gray-700 font-bold uppercase">
+                <tr>
+                  <th class="py-2.5 px-3">Componente de Hardware</th>
+                  <th class="py-2.5 px-3">Função no Kit</th>
+                  <th class="py-2.5 px-3 text-right">Custo Estimado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-gray-700">
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Microcontrolador ESP32-WROOM BLE</td>
+                  <td class="py-2 px-3">Processamento e transmissão Web Bluetooth sem fio</td>
+                  <td class="py-2 px-3 text-right font-medium">R$ 38,00</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Sensor de Umidade Capacitivo v1.2</td>
+                  <td class="py-2 px-3">Mede permissividade dielétrica sem corrosão por eletrólise</td>
+                  <td class="py-2 px-3 text-right font-medium">R$ 16,00</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Sensor Digital de Temperatura DS18B20</td>
+                  <td class="py-2 px-3">Sonda em cápsula de inox à prova d'água</td>
+                  <td class="py-2 px-3 text-right font-medium">R$ 18,00</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Módulo Analógico de pH &amp; Eletrodo BNC</td>
+                  <td class="py-2 px-3">Leitura do potencial hidrogeniônico do solo</td>
+                  <td class="py-2 px-3 text-right font-medium">R$ 32,00</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Gabinete 3D em PET Reciclado + Bateria</td>
+                  <td class="py-2 px-3">Proteção contra intempéries e autonomia em campo</td>
+                  <td class="py-2 px-3 text-right font-medium">R$ 11,00</td>
+                </tr>
+                <tr class="bg-emerald-50 font-bold text-gray-900">
+                  <td class="py-2.5 px-3 text-emerald-900">TOTAL ESTIMADO DO KIT COMPLETO</td>
+                  <td class="py-2.5 px-3 text-emerald-800">Acessível para qualquer cooperativa ou família rural</td>
+                  <td class="py-2.5 px-3 text-right text-emerald-800 text-sm">~ R$ 115,00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Objetivos de Desenvolvimento Sustentável (ODS da ONU) -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+          <h3 class="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">
+            Compromisso com os Objetivos de Desenvolvimento Sustentável (ONU)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <span class="font-bold text-amber-900 block mb-1">ODS 2: Fome Zero &amp; Agricultura Sustentável</span>
+              <p class="text-gray-600">Aumento da produtividade de hortaliças da agricultura familiar com insumos biológicos.</p>
+            </div>
+            <div class="p-3 bg-teal-50 border border-teal-200 rounded-lg">
+              <span class="font-bold text-teal-900 block mb-1">ODS 12: Consumo &amp; Produção Responsáveis</span>
+              <p class="text-gray-600">Aproveitamento integral de resíduos rurais através da economia circular.</p>
+            </div>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+              <span class="font-bold text-emerald-900 block mb-1">ODS 15: Vida Terrestre</span>
+              <p class="text-gray-600">Proteção da microbiota do solo contra salinização e contaminação por agrotóxicos.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         ABA 4: HISTÓRICO & RELATÓRIOS SIMPLIFICADOS
+         ======================================================================= -->
+    <section id="tab-history" class="tab-content space-y-6">
+
+      <!-- Cabeçalho de Impressão (Apenas visível em window.print) -->
+      <div class="hidden print-header p-4 border-b-2 border-black mb-4">
+        <h1 class="text-2xl font-black">TerraSense - Relatório Oficial de Campo</h1>
+        <p class="text-xs">SESI Under Construction Hortolândia • Monitoramento e Diagnóstico de Solo</p>
+      </div>
+
+      <!-- Resumo Estatístico das Amostras Gravadas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="ts-card p-4 text-center">
+          <span class="text-xs font-semibold text-gray-500 uppercase">Total de Amostras</span>
+          <div id="stat-total-readings" class="text-2xl font-extrabold text-teal-900 mt-1">0</div>
+          <span class="text-[10px] text-gray-400">Gravadas no dispositivo</span>
+        </div>
+
+        <div class="ts-card p-4 text-center">
+          <span class="text-xs font-semibold text-gray-500 uppercase">Umidade Média</span>
+          <div id="stat-avg-humidity" class="text-2xl font-extrabold text-blue-600 mt-1">-- %</div>
+          <span class="text-[10px] text-gray-400">Teor hídrico</span>
+        </div>
+
+        <div class="ts-card p-4 text-center">
+          <span class="text-xs font-semibold text-gray-500 uppercase">Temperatura Média</span>
+          <div id="stat-avg-temp" class="text-2xl font-extrabold text-amber-600 mt-1">-- °C</div>
+          <span class="text-[10px] text-gray-400">Horizonte de raízes</span>
+        </div>
+
+        <div class="ts-card p-4 text-center">
+          <span class="text-xs font-semibold text-gray-500 uppercase">pH Médio do Solo</span>
+          <div id="stat-avg-ph" class="text-2xl font-extrabold text-teal-800 mt-1">--</div>
+          <span class="text-[10px] text-gray-400">Equilíbrio químico</span>
+        </div>
+
+      </div>
+
+      <!-- Barra de Ações do Histórico (Exportar, Imprimir, Limpar) -->
+      <div class="ts-card p-4 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
+        
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-csv" class="btn-primary text-xs px-3.5 py-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            <span>Exportar CSV (Excel)</span>
+          </button>
+
+          <button id="btn-export-txt" class="btn-secondary text-xs px-3.5 py-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+            <span>Exportar Texto / WhatsApp</span>
+          </button>
+
+          <button id="btn-print-report" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-3 py-2 rounded-xl border border-gray-300 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+            <span>Imprimir Relatório</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Campo de busca -->
+          <div class="relative w-full sm:w-48">
+            <input type="text" id="history-search" placeholder="Filtrar talhão..."
+                   class="w-full bg-cream-50 border border-cream-300 text-xs rounded-lg px-2.5 py-1.5 pl-7 focus:ring-teal-600 focus:border-teal-600">
+            <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <button id="btn-reset-samples" title="Restaurar dados de exemplo do SESI" class="text-xs text-teal-700 hover:underline font-semibold whitespace-nowrap">
+            Restaurar Amostras
+          </button>
+
+          <button id="btn-clear-history" title="Limpar tudo" class="text-xs text-red-600 hover:text-red-800 font-semibold whitespace-nowrap ml-2">
+            Limpar
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Tabela / Lista de Registros -->
+      <div id="history-list">
+        <!-- Renderizado dinamicamente via HistoryManager -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       RODAPÉ (DESKTOP)
+       ========================================================================= -->
+  <footer class="bg-white border-t border-cream-300 py-6 mt-12 hidden md:block">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+      <div>
+        <p class="font-bold text-gray-800">TerraSense - Monitoramento e Diagnóstico de Solo</p>
+        <p>FIRST LEGO League (FLL) • SESI Under Construction — Hortolândia, SP</p>
+      </div>
+      <div class="flex items-center gap-4 text-[11px]">
+        <span>Júlia, Laura, Mariana, Pedro, Sophia</span>
+        <span>•</span>
+        <span>Mentores: Tiago &amp; Nycolas</span>
+        <span>•</span>
+        <span>Técnico: Everaldo</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       BOTTOM NAVIGATION BAR PARA CELULARES (MOBILE-FIRST)
+       ========================================================================= -->
+  <nav class="mobile-bottom-nav md:hidden grid grid-cols-4">
+    <button data-tab-target="tab-dashboard" class="mobile-nav-item active">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+      <span>Medição</span>
+    </button>
+    <button data-tab-target="tab-bioguia" class="mobile-nav-item">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+      <span>BioGuia</span>
+    </button>
+    <button data-tab-target="tab-about" class="mobile-nav-item">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+      <span>Equipe</span>
+    </button>
+    <button data-tab-target="tab-history" class="mobile-nav-item">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+      <span>Histórico</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================================
+       MODAL 1: MODO DE PREPARO COMPLETO DA RECEITA (BIOGUIA)
+       ========================================================================= -->
+  <div id="recipe-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="p-5 bg-[#F7F5EC] border-b border-cream-300 flex items-start justify-between">
+        <div>
+          <span id="modal-recipe-category" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-teal-100 text-teal-800 mb-1.5">
+            Categoria
+          </span>
+          <h3 id="modal-recipe-title" class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight">
+            Nome da Receita
+          </h3>
+        </div>
+        <button id="close-recipe-modal" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Corpo com Rolagem -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
+        
+        <!-- Ficha Técnica Rápida -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-teal-50/50 rounded-xl border border-teal-100 text-xs">
+          <div>
+            <span class="text-gray-500 block font-semibold">Custo Estimado:</span>
+            <span id="modal-recipe-cost" class="font-bold text-gray-900">R$ 5,00</span>
+          </div>
+          <div>
+            <span class="text-gray-500 block font-semibold">Preparo:</span>
+            <span id="modal-recipe-preptime" class="font-bold text-gray-900">30 min</span>
+          </div>
+          <div>
+            <span class="text-gray-500 block font-semibold">Fermentação:</span>
+            <span id="modal-recipe-fermentation" class="font-bold text-gray-900">24 horas</span>
+          </div>
+          <div>
+            <span class="text-gray-500 block font-semibold">Validade:</span>
+            <span id="modal-recipe-shelflife" class="font-bold text-gray-900">30 dias</span>
+          </div>
+        </div>
+
+        <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200 text-xs text-emerald-900">
+          <strong class="font-bold">Economia Circular &amp; Impacto:</strong>
+          <span id="modal-recipe-savings" class="ml-1">88% de economia comparado a adubos sintéticos</span>
+        </div>
+
+        <!-- Problemas Alvo -->
+        <div>
+          <h4 class="font-bold text-gray-900 mb-2 uppercase text-xs tracking-wider">Problemas do Solo Solucionados:</h4>
+          <div id="modal-recipe-issues" class="flex flex-wrap gap-1.5">
+            <!-- Badges -->
+          </div>
+        </div>
+
+        <!-- Ingredientes Caseiros -->
+        <div>
+          <h4 class="font-bold text-gray-900 mb-2 uppercase text-xs tracking-wider flex items-center justify-between">
+            <span>Ingredientes &amp; Resíduos Necessários:</span>
+            <span class="text-[11px] text-gray-400 font-normal">Marque conforme separar</span>
+          </h4>
+          <ul id="modal-recipe-ingredients" class="space-y-1">
+            <!-- Lista com checkboxes -->
+          </ul>
+        </div>
+
+        <!-- Passo a Passo -->
+        <div>
+          <h4 class="font-bold text-gray-900 mb-3 uppercase text-xs tracking-wider">Modo de Preparo Passo a Passo:</h4>
+          <div id="modal-recipe-instructions" class="space-y-3">
+            <!-- Passos numerados -->
+          </div>
+        </div>
+
+        <!-- Modo de Aplicação -->
+        <div class="p-4 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1">
+          <h4 class="font-bold text-amber-900 uppercase text-xs tracking-wider">Modo de Aplicação no Campo:</h4>
+          <p id="modal-recipe-application" class="text-gray-800 leading-relaxed text-xs sm:text-sm">
+            Diluição e frequência de aplicação...
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+        <button onclick="window.bioGuiaApp.closeModal()" class="btn-primary text-xs px-5 py-2">
+          Entendido / Concluir
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: CONFIRMAÇÃO DE REGISTRO DE LEITURA
+       ========================================================================= -->
+  <div id="save-reading-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-4 bg-teal-800 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">Registrar Leitura no Histórico</h3>
+        <button id="btn-cancel-save-reading" class="text-teal-200 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <div>
+          <label for="input-plot-name" class="block font-bold text-gray-700 mb-1">
+            Nome do Talhão / Ponto de Coleta:
+          </label>
+          <input type="text" id="input-plot-name" class="w-full bg-cream-50 border border-cream-300 rounded-lg p-2.5 text-xs sm:text-sm focus:ring-teal-600 focus:border-teal-600" placeholder="Ex: Canteiro 2 - Alface Crespa">
+        </div>
+
+        <div>
+          <label for="input-plot-notes" class="block font-bold text-gray-700 mb-1">
+            Observações de Campo (Opcional):
+          </label>
+          <textarea id="input-plot-notes" rows="2" class="w-full bg-cream-50 border border-cream-300 rounded-lg p-2.5 text-xs sm:text-sm focus:ring-teal-600 focus:border-teal-600" placeholder="Ex: Solo adubado com cinzas há 7 dias..."></textarea>
+        </div>
+
+        <div id="save-preview-details">
+          <!-- Preview dos dados atuais -->
+        </div>
+      </div>
+
+      <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+        <button onclick="window.terraApp.closeSaveModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+          Cancelar
+        </button>
+        <button id="btn-confirm-save-reading" class="btn-primary text-xs px-5 py-2">
+          Salvar Medição
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: AJUDA & GUIA DE CONEXÃO BLUETOOTH (WEB BLUETOOTH API)
+       ========================================================================= -->
+  <div id="bt-help-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-4 bg-amber-600 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+          <span>Conexão Web Bluetooth (Dicas &amp; Suporte)</span>
+        </h3>
+        <button id="close-bt-help" class="text-amber-100 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-gray-700">
+        <div id="bt-help-error-msg" class="p-3 bg-red-50 text-red-700 rounded-lg border border-red-200 text-xs font-semibold">
+          Nenhum dispositivo Bluetooth pareado no momento.
+        </div>
+
+        <p class="font-semibold text-gray-900">Como conectar o kit físico TerraSense com sucesso:</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs text-gray-600">
+          <li><strong>Navegador Recomendado:</strong> Google Chrome (no Android, Windows, Mac ou Chromebook) ou Microsoft Edge.</li>
+          <li><strong>No iPhone/iPad (iOS):</strong> A Apple restringe Web Bluetooth no Safari. Recomendamos usar o navegador <em>Bluefy</em> gratuito na App Store ou o modo de simulação integrado.</li>
+          <li><strong>Bluetooth Ativo:</strong> Certifique-se de que o Bluetooth do seu celular/computador e a localização estejam ativados.</li>
+          <li><strong>Ligue o Kit TerraSense:</strong> Garanta que o ESP32 esteja alimentado pela bateria 9V/18650 e o LED azul esteja piscando.</li>
+          <li><strong>HTTPS / Localhost:</strong> A API Web Bluetooth exige conexão segura (HTTPS no Render ou localhost).</li>
+        </ol>
+
+        <div class="p-3 bg-teal-50 rounded-lg border border-teal-200 text-xs text-teal-800">
+          🌱 <strong>Modo Simulação Disponível:</strong> Você pode continuar utilizando todos os recursos de diagnóstico, histórico e BioGuia mesmo sem o hardware ligado!
+        </div>
+      </div>
+
+      <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+        <button onclick="document.getElementById('bt-help-modal').classList.add('hidden'); document.getElementById('bt-help-modal').classList.remove('flex')" class="btn-primary text-xs px-5 py-2">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER DE NOTIFICAÇÕES TOAST -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Scripts da Aplicação -->
+  <script src="js/data.js"></script>
+  <script src="js/bluetooth.js"></script>
+  <script src="js/bioguia.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
