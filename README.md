@@ -1,5 +1,7 @@
 # 🌱 TerraSense - Monitoramento e Diagnóstico de Solo
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Hortobots/TerraSense)
+
 > **Projeto de Inovação FLL (FIRST® LEGO® League) • SESI Under Construction, Hortolândia - SP**  
 > Diagnóstico acessível de solo (umidade, temperatura e pH) com recomendação inteligente de bioinsumos e biofertilizantes caseiros baseados em **Economia Circular**.
 
