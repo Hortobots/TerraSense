@@ -580,3 +580,4 @@ window.showToast = function(message, type = 'info') {
 document.addEventListener('DOMContentLoaded', () => {
   window.terraApp = new TerraSenseApp();
 });
+

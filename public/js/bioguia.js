@@ -234,3 +234,4 @@ class BioGuiaManager {
     document.body.style.overflow = '';
   }
 }
+

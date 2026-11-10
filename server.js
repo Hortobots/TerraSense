@@ -144,3 +144,4 @@ if (express) {
     console.log(`Healthcheck: http://localhost:${PORT}/healthz`);
   });
 }
+

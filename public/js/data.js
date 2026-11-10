@@ -477,3 +477,4 @@ function analyzeSoilHealth(humidity, temp, ph, cropKey = 'hortalicas') {
     topRecipe
   };
 }
+
