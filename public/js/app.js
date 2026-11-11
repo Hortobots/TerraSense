@@ -490,6 +490,90 @@ class TerraSenseApp {
 
     // Atualiza receita recomendada em destaque no BioGuia
     this.bioGuiaApp.updateFeaturedRecipe(diag.topRecipe, diag);
+
+    // 5. Atualizar Perfil Ilustrado do Solo em Tempo Real
+    this.updateSoilIllustration(reading, diag);
+  }
+
+  updateSoilIllustration(reading, diag) {
+    const illValH = document.getElementById('ill-val-humidity');
+    const illSubH = document.getElementById('ill-sub-humidity');
+    const illValT = document.getElementById('ill-val-temp');
+    const illSubT = document.getElementById('ill-sub-temp');
+    const illValPh = document.getElementById('ill-val-ph');
+    const illSubPh = document.getElementById('ill-sub-ph');
+
+    const illCracks = document.getElementById('ill-drought-cracks');
+    const illPool = document.getElementById('ill-waterlog-pool');
+    const illDrops = document.getElementById('ill-moisture-drops-group');
+    const illHeat = document.getElementById('ill-heat-beam');
+    const illSoilTop = document.getElementById('soil-grad-top');
+    const illSoilMid = document.getElementById('soil-grad-mid');
+
+    // Umidade no Perfil
+    if (illValH) {
+      let hLabel = 'Ideal';
+      if (diag.hStatus === 'warning') hLabel = reading.humidity < diag.crop.idealHumidity.min ? 'Baixa' : 'Alta';
+      else if (diag.hStatus === 'danger') hLabel = reading.humidity < diag.crop.idealHumidity.min ? 'Seco' : 'Saturado';
+      illValH.textContent = `${reading.humidity.toFixed(1)}% (${hLabel})`;
+    }
+    if (illSubH) {
+      if (reading.humidity < 40) illSubH.textContent = 'Solo seco. Déficit hídrico radicular.';
+      else if (reading.humidity > 75) illSubH.textContent = 'Encharcado. Excesso de água nos poros.';
+      else illSubH.textContent = 'Rizosfera bem hidratada. Água capilar ativa.';
+    }
+
+    // Temperatura no Perfil
+    if (illValT) {
+      let tLabel = 'Ótima';
+      if (diag.tStatus === 'warning') tLabel = reading.temp > diag.crop.idealTemp.max ? 'Quente' : 'Frio';
+      else if (diag.tStatus === 'danger') tLabel = 'Crítica';
+      illValT.textContent = `${reading.temp.toFixed(1)}°C (${tLabel})`;
+    }
+    if (illSubT) {
+      if (reading.temp > 28) illSubT.textContent = `Calor elevado (${reading.temp.toFixed(1)}°C) acelera evaporação.`;
+      else if (reading.temp < 18) illSubT.textContent = `Solo frio (${reading.temp.toFixed(1)}°C) reduz metabolismo.`;
+      else illSubT.textContent = `Microbiota ativa a ${reading.temp.toFixed(1)}°C.`;
+    }
+
+    // pH e Disponibilidade Nutricional
+    if (illValPh) {
+      illValPh.textContent = `pH ${reading.ph.toFixed(2)} (${diag.phLabel})`;
+    }
+    if (illSubPh) {
+      if (reading.ph < 5.8) illSubPh.textContent = 'Solo ácido: Fósforo e Cálcio retidos.';
+      else if (reading.ph > 7.2) illSubPh.textContent = 'Solo alcalino: Micronutrientes bloqueados.';
+      else illSubPh.textContent = 'N-P-K e micronutrientes prontamente assimiláveis.';
+    }
+
+    // Reatividade visual da imagem do solo
+    if (illCracks) {
+      illCracks.style.opacity = reading.humidity < 40 ? '0.85' : '0';
+    }
+    if (illPool) {
+      illPool.style.opacity = reading.humidity > 75 ? '0.9' : '0';
+    }
+    if (illDrops) {
+      illDrops.style.opacity = reading.humidity < 35 ? '0.2' : (reading.humidity > 75 ? '1' : '0.85');
+    }
+    if (illHeat) {
+      illHeat.style.opacity = reading.temp > 28 ? '0.35' : (reading.temp < 18 ? '0.05' : '0.15');
+      illHeat.setAttribute('fill', reading.temp > 29 ? '#EF4444' : '#F59E0B');
+    }
+
+    // Adaptação da tonalidade da terra
+    if (illSoilTop && illSoilMid) {
+      if (reading.humidity < 40) {
+        illSoilTop.setAttribute('stop-color', '#73523B');
+        illSoilMid.setAttribute('stop-color', '#5A3E2A');
+      } else if (reading.humidity > 75) {
+        illSoilTop.setAttribute('stop-color', '#2D3E4E');
+        illSoilMid.setAttribute('stop-color', '#1E2B37');
+      } else {
+        illSoilTop.setAttribute('stop-color', '#543825');
+        illSoilMid.setAttribute('stop-color', '#3B2213');
+      }
+    }
   }
 
   // ATUALIZAÇÃO DO STATUS DE BLUETOOTH

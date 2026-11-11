@@ -10,11 +10,11 @@
 ## 👥 Equipe & Créditos
 
 - **Integrantes da Equipe:**
-  - Júlia Sayumi Doi Oyama *(Pesquisa & Bioinsumos)*
-  - Laura Camile Lopes Ferreira *(Engenharia de Sensores)*
-  - Mariana Martins *(Comunicação & Impacto Social)*
-  - Pedro Gabriel Tomazini Trindade *(Software & Web Bluetooth)*
-  - Sophia Izzi *(Design & Prototipagem)*
+  - Júlia Sayumi Doi Oyama
+  - Laura Camile Lopes Ferreira
+  - Mariana Martins
+  - Pedro Gabriel Tomazini Trindade
+  - Sophia Izzi
 - **Mentores:**
   - Tiago Ferreira Gregório
   - Nycolas Queiroz Gimenez
