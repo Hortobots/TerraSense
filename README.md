@@ -1,5 +1,11 @@
 # 🌱 TerraSense - Monitoramento e Diagnóstico de Solo
 
+<p align="center">
+  <img src="public/assets/logo-sesi.jpg" alt="SESI São Paulo" height="38" />
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="public/assets/logo-under-construction.jpg" alt="SESI Under Construction" height="52" />
+</p>
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Hortobots/TerraSense)
 
 > **Projeto de Inovação FLL (FIRST® LEGO® League) • SESI Under Construction, Hortolândia - SP**  
